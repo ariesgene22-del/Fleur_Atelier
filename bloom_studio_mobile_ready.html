@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bloom Studio — 3D Bouquet Designer</title>
+<style>
+:root{--ink:#342b35;--muted:#817782;--pink:#e88eaa;--pink2:#f8e7ed;--cream:#fffaf7;--line:#eee4e8;--green:#66836c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:var(--ink)}
+header{height:72px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fffdfb}
+.brand{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:23px;font-weight:700;letter-spacing:-.5px}.brand-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pink2);font-size:19px}
+header small{color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+main{max-width:1280px;margin:0 auto;padding:30px clamp(16px,3vw,36px) 44px}.intro{margin-bottom:22px}.eyebrow{color:#bb718b;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.intro h1{font:500 clamp(28px,4vw,39px)/1.1 Georgia,serif;margin:8px 0}.intro p{color:var(--muted);margin:0;font-size:14px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);gap:22px;align-items:stretch}
+.preview-card,.panel{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 8px 28px #6041510a}.preview-top{padding:17px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.preview-top strong{font:600 17px Georgia,serif}.preview-top span{font-size:12px;color:var(--muted)}
+#stage{height:560px;position:relative;background:radial-gradient(ellipse at 50% 43%,#fff 0%,#fff9fb 48%,#f9edf1 100%);overflow:hidden}#stage canvas{display:block;width:100%;height:100%;outline:none}.hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);font-size:11px;color:#8c7d87;background:#ffffffc9;border:1px solid #f1e5ea;padding:8px 12px;border-radius:30px;white-space:nowrap;pointer-events:none}
+.preview-actions{display:flex;gap:9px;padding:13px 17px;border-top:1px solid var(--line);background:#fffdfd}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 13px;font-weight:600;font-size:12px;cursor:pointer;transition:.18s}.btn:hover{transform:translateY(-1px);border-color:#e3b7c6}.btn.primary{background:var(--pink);color:white;border-color:var(--pink)}.btn.primary:hover{background:#d77e9b}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #edb5c8;outline-offset:2px}
+.panel{padding:21px 21px 18px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.panel h2{font:600 21px Georgia,serif;margin:0}.step{font-size:10px;color:#b47b8e;background:#fff1f5;padding:6px 9px;border-radius:20px;letter-spacing:.8px;text-transform:uppercase}
+.section{padding:16px 0;border-top:1px solid var(--line)}.section:first-of-type{border-top:0;padding-top:0}.section-title{font-size:12px;font-weight:750;margin-bottom:11px;display:flex;justify-content:space-between}.section-title span{color:var(--muted);font-weight:400}
+.flower-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.flower-choice{border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:white;cursor:pointer;text-align:center;color:var(--ink)}.flower-choice .emoji{font-size:24px;display:block;margin-bottom:4px}.flower-choice b{font-size:11px}.flower-choice.active{border:1.5px solid var(--pink);background:#fff7fa;box-shadow:0 0 0 2px #f9e5ec}.flower-choice{touch-action:none;user-select:none}.flower-choice.dragging{opacity:.45;transform:scale(.96)}#stage.drop-ready{outline:3px dashed #df91aa;outline-offset:-9px}#stage.drop-ready:after{content:"Drop flower here ✿";position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fff;padding:9px 15px;border-radius:30px;color:#a34f70;font-size:13px;font-weight:700;box-shadow:0 3px 15px #65405220;pointer-events:none;z-index:4}.drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:#fff;border:1px solid #e9b7c8;border-radius:14px;padding:8px 12px;box-shadow:0 8px 25px #65405230;font-size:13px}
+.colors{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:29px;height:29px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #e5dce1;cursor:pointer}.swatch.active{box-shadow:0 0 0 2px var(--pink),0 0 0 4px white}.control-row{display:flex;align-items:center;gap:12px}.control-row input[type=range]{flex:1;accent-color:var(--pink)}.value{font-size:12px;color:var(--muted);min-width:28px;text-align:right}.select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}.wrap-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.wrap-chip{font-size:10px;color:var(--muted);background:#fff7fa;border:1px solid var(--line);padding:6px 9px;border-radius:20px}
+.count-row{display:flex;align-items:center;gap:10px}.count-row .btn{width:34px;height:34px;padding:0;font-size:18px}.count{font-weight:700;min-width:22px;text-align:center}.summary{background:#fff7fa;border-radius:12px;padding:13px;margin-top:17px;display:flex;justify-content:space-between;align-items:center}.summary small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.summary strong{font:600 16px Georgia,serif}.summary .flower-total{font:700 22px Georgia,serif;color:#bb718b}
+footer{text-align:center;color:#a0929b;font-size:11px;padding:20px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}#stage{height:min(68vh,520px)}.panel{order:2}}@media(max-width:480px){header{height:62px}.brand{font-size:20px}header small{display:none}main{padding-top:22px}.preview-top{padding:14px 15px}#stage{height:420px}.panel{padding:18px}.preview-actions{flex-wrap:wrap}.hint{font-size:10px}}
+</style>
+<style>
+.layer-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.layer-option{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #eadde1;border-radius:10px;background:#fffafb;cursor:pointer;min-width:0}
+.layer-option:has(input:checked){border-color:#c27b91;background:#fff0f4;box-shadow:0 0 0 1px #e7b8c6 inset}
+.style-options .layer-option{background:#fffdfd}
+.layer-option input{accent-color:#b76f86;margin:2px 0 0;flex:none}
+.layer-option span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.layer-option b{font-size:12px;color:#493943}
+.layer-option small{font-size:10px;color:#927d86;line-height:1.25}
+@media(max-width:520px){.layer-options{gap:6px}.layer-option{padding:8px}}
+
+.wrapper-studio{background:linear-gradient(180deg,#fffafb,#fff);padding:16px 12px;margin:0 -12px;border-radius:14px}.studio-help{font-size:11px;line-height:1.5;color:var(--muted);margin:-3px 0 12px}.wrap-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wrap-part{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;text-align:left;border:1px solid #eadde1;border-radius:11px;background:white;padding:9px;cursor:grab;color:var(--ink);touch-action:none;user-select:none}.wrap-part:active{cursor:grabbing}.wrap-part b{font-size:11px}.wrap-part small{font-size:9px;color:#927d86;grid-column:2;line-height:1.25}.part-icon{grid-row:1/3;width:34px;height:39px;display:block;position:relative;background:#ead3d8;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);border:1px solid #d7b9c1}.back-icon{height:38px;background:linear-gradient(135deg,#f5e9e5 0 48%,#d9b8c2 49%)}.front-icon{height:32px;margin-top:7px;background:#e8c8b8;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}.side-icon{background:#d9c8e8;clip-path:polygon(50% 0,100% 22%,80% 100%,0 78%)}.bottom-icon{height:25px;margin-top:13px;background:#c9d8c8;clip-path:polygon(0 0,100% 0,75% 100%,25% 100%)}.fan-icon{background:repeating-linear-gradient(90deg,#e9c8d5 0 5px,#f8e8ed 5px 9px);clip-path:polygon(50% 0,100% 100%,0 100%)}.point-icon{background:#ead7bd;clip-path:polygon(50% 0,100% 100%,0 100%)}.tissue-icon{background:#f6dfe8;opacity:.8;clip-path:polygon(0 0,100% 10%,85% 100%,12% 90%)}.overlay-icon{background:#dce8e8;opacity:.65;clip-path:polygon(0 0,100% 0,88% 100%,10% 85%)}.sleeve-icon{background:linear-gradient(90deg,#e4c8b8,#f8e8e3,#d9b9c6)}.ribbon-icon{height:24px;margin-top:14px;background:#c48ca0;clip-path:polygon(0 20%,35% 20%,50% 0,65% 20%,100% 20%,78% 50%,100% 100%,50% 70%,0 100%,22% 50%)}.wrap-part.dragging{opacity:.45;border-color:var(--pink)}#stage.wrap-drop-ready{outline:3px dashed #d98aa5;outline-offset:-9px}#stage.wrap-drop-ready:after{content:'Drop wrapper piece here ✿';position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fff;padding:9px 15px;border-radius:30px;color:#a34f70;font-size:13px;font-weight:700;box-shadow:0 3px 15px #65405220;pointer-events:none;z-index:4}.layer-stack-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px}.text-button{border:0;background:transparent;color:#b36d85;font-size:10px;font-weight:700;cursor:pointer}.wrap-stack{display:flex;flex-direction:column;gap:6px;margin-top:8px}.empty-stack{font-size:10px;line-height:1.45;color:#a0929b;background:#fff;border:1px dashed #e8d8de;border-radius:9px;padding:10px}.stack-item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eee2e6;border-radius:9px;padding:7px 8px;font-size:10px}.stack-item .stack-name{flex:1}.stack-item button{border:0;background:#fff1f5;color:#a34f70;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:10px}.studio-tip{font-size:10px;color:#987f89;line-height:1.45;margin-top:9px}.stack-item.selected{border-color:#c77d98;background:#fff4f7;box-shadow:0 0 0 1px #e9bdcc}.stack-item{cursor:pointer}.wrap-edit{margin-top:10px;padding:11px;background:#fff;border:1px solid #eadde1;border-radius:12px}.wrap-edit label{display:block;font-size:10px;color:#765e69;margin:9px 0}.wrap-edit label output{float:right;color:#a34f70;font-weight:700}.wrap-edit input{display:block;width:100%;margin:5px 0 0;accent-color:#bf7891}
+@media(max-width:520px){.wrap-parts{grid-template-columns:1fr 1fr}.wrap-part{padding:7px}}
+</style>
+
+<style id="live-preview-editor">
+.workspace{align-items:start}
+.preview-card{position:sticky;top:12px;align-self:start;z-index:8}
+.panel{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.preview-top{gap:12px}
+.preview-top span{max-width:58%;text-align:right;line-height:1.35}
+#stage{height:min(560px,calc(100vh - 190px));min-height:360px}
+.preview-card.is-editing{box-shadow:0 0 0 2px #e8a2b8,0 12px 36px #60415118}
+.preview-top .live-indicator{display:inline-flex;align-items:center;gap:6px;color:#a45d77;font-weight:700}
+.live-indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:#62a47a;box-shadow:0 0 0 3px #e8f4eb}
+#stage .preview-selection{position:absolute;top:12px;left:12px;z-index:5;background:#fffdf2eF;border:1px solid #ecd9a7;color:#725b37;border-radius:9px;padding:7px 10px;font-size:11px;pointer-events:none;box-shadow:0 3px 12px #46352a12}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:#ead8df;border:2px solid white;border-radius:20px}
+@media(max-width:850px){
+ .workspace{grid-template-columns:1fr;gap:14px}
+ .preview-card{top:6px}
+ .panel{max-height:none;overflow:visible}
+ #stage{height:clamp(250px,38vh,390px);min-height:250px}
+ .preview-top{padding:11px 14px}
+ .preview-actions{padding:9px 12px}
+}
+@media(max-width:480px){
+ #stage{height:32vh;min-height:220px}
+ .preview-top span{font-size:10px}
+ .hint{bottom:8px}
+}
+</style>
+
+</head>
+<body>
+<header><div class="brand"><span class="brand-mark">✿</span> bloom studio</div><small>your little flower atelier</small></header>
+<main>
+ <div class="intro"><div class="eyebrow">A bouquet, your way</div><h1>Design your dream bouquet.</h1><p>Pick your flowers, choose your colors, and arrange them in 3D. Have fun experimenting!</p></div>
+ <div class="workspace">
+  <section class="preview-card">
+   <div class="preview-top"><strong>Your bouquet</strong><span class="live-indicator">Live preview</span></div>
+   <div id="stage"><div class="preview-selection" id="previewSelection" hidden></div><div class="hint">Live preview · drag to rotate · scroll to zoom</div></div>
+   <div class="preview-actions"><button class="btn" id="resetView">↻ Reset view</button><button class="btn" id="randomize">✧ Surprise me</button><button class="btn primary" id="saveImage">↓ Save image</button></div>
+  </section>
+  <aside class="panel">
+   <div class="panel-head"><h2>Make it yours</h2><span class="step">01 — Customize</span></div>
+   <div class="section"><div class="section-title">1. Add flowers <span>Drag into bouquet or tap to add</span></div>
+    <div class="flower-grid">
+     <button class="flower-choice active" data-flower="rose"><span class="emoji">🌹</span><b>Rose</b></button>
+     <button class="flower-choice" data-flower="tulip"><span class="emoji">🌷</span><b>Tulip</b></button>
+     <button class="flower-choice" data-flower="daisy"><span class="emoji">🌼</span><b>Daisy</b></button>
+     <button class="flower-choice" data-flower="sunflower"><span class="emoji">🌻</span><b>Sunflower</b></button>
+     <button class="flower-choice" data-flower="lily"><span class="emoji">💮</span><b>Lily</b></button>
+     <button class="flower-choice" data-flower="peony"><span class="emoji">🌸</span><b>Peony</b></button>
+    </div>
+   </div>
+   <div class="section"><div class="section-title">2. Pick a flower color</div><div class="colors" id="flowerColors">
+    <button class="swatch active" aria-label="Pink" title="Pink" data-color="#ed8eae" style="background:#ed8eae"></button><button class="swatch" aria-label="Red" title="Red" data-color="#d94f66" style="background:#d94f66"></button><button class="swatch" aria-label="Cream" title="Cream" data-color="#f5dba5" style="background:#f5dba5"></button><button class="swatch" aria-label="Lavender" title="Lavender" data-color="#a995d5" style="background:#a995d5"></button><button class="swatch" aria-label="White" title="White" data-color="#f5f0e9" style="background:#f5f0e9"></button><button class="swatch" aria-label="Coral" title="Coral" data-color="#ef987e" style="background:#ef987e"></button><button class="swatch" aria-label="Yellow" title="Yellow" data-color="#f4ca55" style="background:#f4ca55"></button>
+   </div></div>
+   <div class="section"><div class="section-title">3. Your flower count <span>Up to 30 stems</span></div><div class="count-row"><button class="btn" id="minus" aria-label="Remove one flower">−</button><span class="count" id="count">7</span><button class="btn" id="plus" aria-label="Add one flower">+</button></div></div>
+   <div class="section wrapper-studio">
+    <div class="section-title">4. Wrapper Studio <span>Drag pieces onto the bouquet</span></div>
+    <p class="studio-help">Build your own wrap from individual pieces. Drop a piece on the 3D bouquet to place it; where you drop it changes its position around the flowers.</p>
+    <div class="wrap-parts" id="wrapParts">
+     <button class="wrap-part" draggable="true" data-part="back"><i class="part-icon back-icon"></i><b>Back sheet</b><small>Tall paper behind flowers</small></button>
+     <button class="wrap-part" draggable="true" data-part="front"><i class="part-icon front-icon"></i><b>Front sheet</b><small>Wide front-facing layer</small></button>
+     <button class="wrap-part" draggable="true" data-part="side"><i class="part-icon side-icon"></i><b>Side wing</b><small>Angled overlapping side</small></button>
+     <button class="wrap-part" draggable="true" data-part="bottom"><i class="part-icon bottom-icon"></i><b>Bottom fold</b><small>Closes the wrapper base</small></button>
+     <button class="wrap-part" draggable="true" data-part="fan"><i class="part-icon fan-icon"></i><b>Fan pleats</b><small>Folded fan paper detail</small></button>
+     <button class="wrap-part" draggable="true" data-part="point"><i class="part-icon point-icon"></i><b>Pointed sheet</b><small>Long pointed paper peak</small></button>
+     <button class="wrap-part" draggable="true" data-part="tissue"><i class="part-icon tissue-icon"></i><b>Tissue layer</b><small>Soft translucent paper</small></button>
+     <button class="wrap-part" draggable="true" data-part="overlay"><i class="part-icon overlay-icon"></i><b>Sheer overlay</b><small>Light transparent accent</small></button>
+     <button class="wrap-part" draggable="true" data-part="sleeve"><i class="part-icon sleeve-icon"></i><b>Full wrap</b><small>Continuous 360° paper sleeve</small></button>
+     <button class="wrap-part" draggable="true" data-part="ribbon"><i class="part-icon ribbon-icon"></i><b>Ribbon bow</b><small>Gathered neck and bow</small></button>
+    </div>
+    <div class="layer-stack-head"><b>Your wrapper layers</b><button class="text-button" id="clearWrap">Clear all</button></div>
+    <div id="wrapStack" class="wrap-stack"><div class="empty-stack">No wrapper pieces yet. Drag a piece onto the bouquet to begin.</div></div>
+    <div class="wrap-edit" id="wrapEdit" hidden>
+     <div class="layer-stack-head"><b>Edit selected piece</b><span id="selectedWrapName"></span></div>
+     <label>Position around bouquet <output id="wrapAngleVal">0°</output><input id="wrapAngle" type="range" min="-180" max="180" value="0" step="1"></label>
+     <label>Height position <output id="wrapHeightVal">0</output><input id="wrapHeight" type="range" min="-1" max="1" value="0" step="0.01"></label>
+     <label>In / out from bouquet <output id="wrapRadiusVal">0</output><input id="wrapRadius" type="range" min="-0.7" max="0.8" value="0" step="0.01"></label>
+     <label>Width / overall size <output id="wrapWidthVal">100%</output><input id="wrapWidth" type="range" min="35" max="190" value="100" step="1"></label>
+     <label>Height / length <output id="wrapScaleHeightVal">100%</output><input id="wrapScaleHeight" type="range" min="35" max="190" value="100" step="1"></label>
+     <label>Depth / spread <output id="wrapDepthVal">100%</output><input id="wrapDepth" type="range" min="35" max="190" value="100" step="1"></label>
+     <button class="text-button" id="duplicateWrap">Duplicate selected piece</button>
+    </div>
+    <div class="studio-tip">Tip: add a back sheet first, then front sheets, side wings, and a bottom fold. You can layer as many pieces as you like.</div>
+   </div>
+   <div class="section"><div class="section-title">6. Choose wrapping color</div><select class="select" id="wrap"><option value="#e8c8b8">Soft blush paper</option><option value="#f3e8cf">Warm ivory paper</option><option value="#c9d8c8">Sage green paper</option><option value="#d8c9e8">Lilac paper</option><option value="#d99baa">Dusty rose paper</option><option value="#c9d2df">Misty blue paper</option><option value="#c6a47d">Natural kraft</option><option value="#d7c4b2">Oat milk beige</option><option value="#b9c8c4">Eucalyptus grey</option></select></div>
+   <div class="section"><div class="section-title">7. Add a little greenery</div><div class="control-row"><input id="greenery" type="range" min="0" max="8" value="4"/><span class="value" id="greenValue">4</span></div></div>
+   <div class="summary"><div><small>YOUR CREATION</small><strong id="summaryText">Pink rose bouquet</strong></div><div class="flower-total" id="total">7 ✿</div></div>
+  </aside>
+ </div>
+</main><footer>Made with a little imagination ✿ Bloom Studio</footer>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#fff8fa');
+const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(7,6,10);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,2.7,0);controls.minDistance=6;controls.maxDistance=19;controls.maxPolarAngle=Math.PI*.82;
+scene.add(new THREE.HemisphereLight(0xfff8f5,0x9a7880,1.65));const key=new THREE.DirectionalLight(0xfff5eb,2.8);key.position.set(5,9,7);key.castShadow=true;scene.add(key);const fill=new THREE.DirectionalLight(0xffdce7,1.2);fill.position.set(-6,5,-4);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:'#fff1f5',roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const bouquet=new THREE.Group();scene.add(bouquet);let flowerType='rose',flowerColor='#ed8eae',flowerCount=7,flowerItems=Array.from({length:7},()=>({type:'rose',color:'#ed8eae'})),wrapColor='#e8c8b8',greenCount=4,customWrapParts=[],nextWrapId=1,selectedWrapId=null;
+const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide});
+function mesh(g,m,parent,pos,rot){const o=new THREE.Mesh(g,m);if(pos)o.position.set(...pos);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function makeStem(x,z,height){const m=mat('#52785b');const stem=mesh(new THREE.CylinderGeometry(.035,.05,height,8),m,bouquet,[x,height/2-.15,z]);stem.rotation.z=(x*.07);}
+function makeLeaf(x,y,z,angle){
+ const leafGeo=new THREE.BufferGeometry(),verts=[],indices=[];const rows=14;
+ for(let i=0;i<=rows;i++){const t=i/rows,w=Math.sin(Math.PI*t)*.19;for(let side of [-1,1]){verts.push(side*w,Math.sin(t*Math.PI)*.035,t*.72);}}
+ for(let i=0;i<rows;i++){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d);}
+ leafGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));leafGeo.setIndex(indices);leafGeo.computeVertexNormals();
+ const leaf=mesh(leafGeo,new THREE.MeshStandardMaterial({color:'#477d55',roughness:.62,side:THREE.DoubleSide}),bouquet,[x,y,z]);leaf.rotation.z=angle;leaf.rotation.x=-.45;
+ const vein=mesh(new THREE.CylinderGeometry(.008,.012,.55,5),mat('#a1b58a'),leaf,[0,.01,.36]);vein.rotation.x=Math.PI/2;
+}
+function petalGeometry(angle,length,width,baseRadius,cupping=.12,upturn=0){
+ const g=new THREE.BufferGeometry(),v=[],idx=[],U=12,V=8;
+ for(let i=0;i<=U;i++){const u=i/U;const taper=Math.pow(Math.sin(Math.PI*Math.pow(u,.82)),.62);for(let j=0;j<=V;j++){const q=j/V-.5,rad=baseRadius+u*length,side=q*width*taper;const x=Math.cos(angle)*rad-Math.sin(angle)*side,z=Math.sin(angle)*rad+Math.cos(angle)*side;const y=.012+Math.sin(Math.PI*u)*cupping+q*q*.045+Math.pow(u,3)*upturn;v.push(x,y,z);}}
+ for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;idx.push(a,b,a+1,a+1,b,b+1);}
+ g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function verticalPetalGeometry(angle,height,width){
+ const g=new THREE.BufferGeometry(),v=[],idx=[],U=12,V=8;
+ for(let i=0;i<=U;i++){const u=i/U,w=width*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.62);for(let j=0;j<=V;j++){const q=j/V-.5,r=.105+q*w;const x=Math.cos(angle)*r,y=u*height,z=Math.sin(angle)*r;v.push(x,y,z);}}
+ for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;idx.push(a,a+1,b,a+1,b+1,b);}
+ g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function makeFlower(type,color){
+ const group=new THREE.Group(),base=new THREE.Color(color);
+ const petalMaterials=new Map();const petalMat=(factor=1)=>{const key=factor.toFixed(3);if(!petalMaterials.has(key))petalMaterials.set(key,new THREE.MeshPhysicalMaterial({color:base.clone().multiplyScalar(factor),roughness:.38,metalness:0,clearcoat:.16,clearcoatRoughness:.42,side:THREE.DoubleSide}));return petalMaterials.get(key);};
+ const centerMat=new THREE.MeshPhysicalMaterial({color:type==='sunflower'?'#65401f':type==='daisy'?'#e6bd43':'#b77b45',roughness:.72});
+ const addPetal=(angle,len,width,radius,y=0,factor=1,upturn=0)=>{const m=mesh(petalGeometry(angle,len,width,radius,.12,upturn),petalMat(factor),group,[0,y,0]);return m;};
+ if(type==='rose'||type==='peony'){
+  const rings=type==='rose'?4:5;
+  for(let ring=0;ring<rings;ring++){const n=type==='rose'?[5,7,9,11][ring]:[7,9,11,13,15][ring];const len=(type==='rose'?.20:.23)+ring*(type==='rose'?.035:.025),width=(type==='rose'?.19:.22)+ring*.018,rad=.015+ring*.075;
+   for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2+ring*.29;addPetal(a,len,width,rad,ring*.018,1+(Math.sin(i*7+ring)*.055),ring===0?.08:.015);}}
+  const bud=mesh(new THREE.SphereGeometry(type==='rose'?.105:.13,20,16),petalMat(.88),group,[0,.10,0]);bud.scale.set(.9,1.05,.9);
+ }else if(type==='tulip'){
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const m=mesh(verticalPetalGeometry(a,.58,.29),petalMat(.98+(i%2)*.04),group,[0,.02,0]);m.rotation.y=a*.015;}
+  const inner=mesh(new THREE.SphereGeometry(.105,16,12),centerMat,group,[0,.24,0]);inner.scale.set(.85,1.4,.85);
+ }else{
+  const n=type==='lily'?6:type==='sunflower'?20:18;
+  for(let i=0;i<n;i++){const a=i*2*Math.PI/n+(type==='lily'?0:.08);const len=type==='lily'?.62:type==='sunflower'?.48:.43;const width=type==='lily'?.24:type==='sunflower'?.135:.145;addPetal(a,len,width,.10,.005,1+(i%3)*.035,type==='lily'?.10:.025);}
+  if(type==='lily'){
+   for(let i=0;i<6;i++){const a=i*Math.PI/3;const speck=mesh(new THREE.SphereGeometry(.018,8,6),mat('#a95f48'),group,[Math.cos(a)*.24,.105,Math.sin(a)*.24]);speck.scale.set(1,.5,1);const st=mesh(new THREE.CylinderGeometry(.012,.018,.25,7),mat('#e9c58b'),group,[Math.cos(a)*.12,.20,Math.sin(a)*.12]);st.rotation.z=Math.cos(a)*-.35;const tip=mesh(new THREE.SphereGeometry(.035,8,6),mat('#c78b43'),group,[Math.cos(a)*.15,.33,Math.sin(a)*.15]);}
+  }
+ }
+ if(type==='daisy'||type==='sunflower'){
+  const disk=mesh(new THREE.CylinderGeometry(type==='sunflower'?.245:.17,type==='sunflower'?.245:.17,.11,40),centerMat,group,[0,.075,0]);
+  const seedMat=mat(type==='sunflower'?'#a97839':'#f5d56a',.85);const seedCount=type==='sunflower'?95:34;
+  for(let i=0;i<seedCount;i++){const r=(type==='sunflower'?.22:.145)*Math.sqrt((i+.5)/seedCount),a=i*2.399;mesh(new THREE.SphereGeometry(type==='sunflower'?.012:.009,6,5),seedMat,group,[Math.cos(a)*r,.14,Math.sin(a)*r]);}
+ }else if(type==='lily'){
+  mesh(new THREE.SphereGeometry(.08,12,10),centerMat,group,[0,.08,0]);
+ }
+ return group;
+}
+function clearGroup(g){while(g.children.length){const o=g.children[0];g.remove(o);if(o.geometry)o.geometry.dispose();}}
+function build(){flowerCount=flowerItems.length;clearGroup(bouquet);const flowerPositions=[];for(let i=0;i<flowerItems.length;i++){const angle=i*2.399;const ring=Math.sqrt(i/Math.max(1,flowerCount-1));const x=Math.cos(angle)*ring*1.05,z=Math.sin(angle)*ring*.8;const y=3.6+(.55*(1-ring))+(Math.sin(i*2.4)*.18);flowerPositions.push([x,z,y]);}
+ // stems and leaves
+ flowerPositions.forEach(([x,z,y],i)=>{const h=y+.15;makeStem(x*.45,z*.45,h);for(let j=0;j<2;j++){const yy=.7+j*.65+(i%3)*.1;makeLeaf(x*.35+(j===0?-.18:.18),yy,z*.35,(j===0?-.6:.6));}});
+ for(let i=0;i<greenCount;i++){const a=i*2.4;const x=Math.cos(a)*(.45+i*.08),z=Math.sin(a)*(.4+i*.07);const branch=mesh(new THREE.CylinderGeometry(.018,.025,2.2,7),mat('#638568'),bouquet,[x,2.5,z]);branch.rotation.z=Math.cos(a)*-.3;makeLeaf(x+.25,2.4+i*.13,z,Math.cos(a)*.8);}
+ flowerPositions.forEach(([x,z,y],i)=>{const item=flowerItems[i]||{type:flowerType,color:flowerColor};const f=makeFlower(item.type,item.color);f.position.set(x,y,z);f.rotation.y=i*1.7;const s=item.type==='sunflower'?1.15:1;f.scale.setScalar(s);bouquet.add(f);});
+
+ // REAL FLORIST WRAPPING: separate sheets, not a revolved bucket/cone.
+ // Each sheet is a curved, slightly irregular paper panel that overlaps its neighbours.
+ const paperCanvas=document.createElement('canvas'); paperCanvas.width=paperCanvas.height=256;
+ const pctx=paperCanvas.getContext('2d');
+ pctx.fillStyle='#e8ded8'; pctx.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){
+   const x=Math.random()*256,y=Math.random()*256;
+   pctx.fillStyle=`rgba(92,75,68,${.018+Math.random()*.045})`;
+   pctx.fillRect(x,y,1+Math.random()*2,.6+Math.random());
+ }
+ for(let i=0;i<42;i++){
+   const x=Math.random()*256;
+   pctx.strokeStyle='rgba(255,255,255,.10)'; pctx.lineWidth=.7;
+   pctx.beginPath();pctx.moveTo(x,0);pctx.lineTo(x+(Math.random()-.5)*10,256);pctx.stroke();
+ }
+ const paperTex=new THREE.CanvasTexture(paperCanvas);
+ paperTex.wrapS=paperTex.wrapT=THREE.RepeatWrapping;
+ paperTex.repeat.set(1.4,1.8);paperTex.colorSpace=THREE.SRGBColorSpace;
+ const makePaperMat=(color,opacity=1)=>new THREE.MeshPhysicalMaterial({
+   color,map:paperTex,roughness:.94,metalness:0,side:THREE.DoubleSide,
+   transparent:opacity<1,opacity,depthWrite:opacity>=1
+ });
+ const basePaper=makePaperMat(wrapColor);
+ const palePaper=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#ffffff'),.42));
+ const deepPaper=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#806b65'),.24));
+ const translucent=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#ffffff'),.62),.78);
+
+
+ const tubeLine=(points,radius,material)=>mesh(
+   new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,radius,6,false),
+   material,bouquet
+ );
+
+ // A single sheet is a broad curved panel. The top edge is cut into a soft
+ // florist-paper peak, and the side edges overlap instead of forming a closed cone.
+ const addSheet=(angle,opts={})=>{
+   const {
+     width=1.08, height=2.30, bottomY=.92, bottomR=.58, topR=1.30,
+     topY=3.18, peak=.26, folds=2, material=basePaper,
+     twist=0, edgeWave=.025, radialBow=.055
+   }=opts;
+   const cols=28,rows=24,verts=[],indices=[];
+   for(let j=0;j<=rows;j++){
+     const v=j/rows;
+     for(let i=0;i<=cols;i++){
+       const u=i/cols*2-1;
+       const theta=angle+u*width*.5+twist*v;
+       const wave=Math.sin((u+1)*Math.PI*folds)*radialBow*v;
+       const radius=bottomR+(topR-bottomR)*v+wave+Math.sin(Math.PI*v)*.025;
+       const cornerLift=peak*Math.pow(Math.abs(u),1.65)*Math.pow(v,5);
+       const topRipple=edgeWave*Math.sin((u+1)*Math.PI*3)*Math.pow(v,8);
+       const y=bottomY+height*v+cornerLift+topRipple+(topY-(bottomY+height));
+       verts.push(Math.cos(theta)*radius,y,Math.sin(theta)*radius);
+     }
+   }
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+     const a=j*(cols+1)+i,b=a+cols+1;
+     indices.push(a,a+1,b,a+1,b+1,b);
+   }
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+   geo.setIndex(indices);geo.computeVertexNormals();
+   const sheet=mesh(geo,material,bouquet);
+   // Soft rolled/creased cut edge, following the actual outline of the sheet.
+   const edge=[];
+   for(let i=0;i<=cols;i++){const k=rows*(cols+1)+i;edge.push(new THREE.Vector3(verts[k*3],verts[k*3+1],verts[k*3+2]));}
+   const edgeMat=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#ffffff'),.28));
+   tubeLine(edge,.009,edgeMat);
+   // A few pressed fold ridges that taper naturally into the gathered neck.
+   for(let f=1;f<folds;f++){
+     const u=-1+2*f/folds,pts=[];
+     for(let j=0;j<=14;j++){
+       const v=j/14,theta=angle+u*width*.5+twist*v;
+       const radius=bottomR+(topR-bottomR)*v+Math.sin(Math.PI*v)*.025+Math.sin((u+1)*Math.PI*folds)*radialBow*v+.012;
+       const y=bottomY+height*v+peak*Math.pow(Math.abs(u),1.65)*Math.pow(v,5)+(topY-(bottomY+height));
+       pts.push(new THREE.Vector3(Math.cos(theta)*radius,y,Math.sin(theta)*radius));
+     }
+     tubeLine(pts,.008,deepPaper);
+   }
+   return sheet;
+ };
+ const addNeckWrap=(colorMat=basePaper)=>{
+   // Small gathered band where real florist paper is pinched around the stems.
+   const band=mesh(new THREE.CylinderGeometry(.64,.56,.20,48,1,true),colorMat,bouquet,[0,1.02,0]);
+   band.rotation.y=.12;
+   const top=mesh(new THREE.TorusGeometry(.62,.018,8,64),palePaper,bouquet,[0,1.125,0]);top.rotation.x=Math.PI/2;
+   const bottom=mesh(new THREE.TorusGeometry(.57,.014,8,64),deepPaper,bouquet,[0,.92,0]);bottom.rotation.x=Math.PI/2;
+ };
+
+ // Only user-placed wrapper parts are rendered. No preset wrap is applied.
+ const addBow=(angle)=>{
+   const ribbonMat=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#806b65'),.22));
+   const group=new THREE.Group();bouquet.add(group);
+   const center=new THREE.Vector3(Math.cos(angle)*.58,1.12,Math.sin(angle)*.58);
+   for(const side of [-1,1]){
+     const pts=[center.clone(),new THREE.Vector3(center.x+Math.cos(angle)*side*.20,1.34,center.z+Math.sin(angle)*side*.20),new THREE.Vector3(center.x+Math.cos(angle)*side*.48,1.30,center.z+Math.sin(angle)*side*.48),new THREE.Vector3(center.x+Math.cos(angle)*side*.43,1.10,center.z+Math.sin(angle)*side*.43),center.clone()];
+     mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.045,7,false),ribbonMat,group);
+     const tail=[center.clone(),new THREE.Vector3(center.x+Math.cos(angle)*side*.18,.83,center.z+Math.sin(angle)*side*.18),new THREE.Vector3(center.x+Math.cos(angle)*side*.30,.55,center.z+Math.sin(angle)*side*.30)];
+     mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tail),18,.03,7,false),ribbonMat,group);
+   }
+   mesh(new THREE.SphereGeometry(.075,14,10),ribbonMat,group,center.toArray());
+ };
+ customWrapParts.forEach((part,index)=>{
+   const angle=0, yLift=0, beforeChildren=new Set(bouquet.children);
+   const baseOpts={bottomY:.82+yLift,bottomR:.60,topR:1.30,width:1.35,height:2.18,topY:3.55+yLift,peak:.20,folds:2,material:basePaper,edgeWave:.025,radialBow:.06};
+   if(part.type==='back') addSheet(angle,{...baseOpts,width:1.72,height:2.65,topR:1.42,topY:4.02+yLift,peak:.32,material:palePaper,twist:.02});
+   else if(part.type==='front') addSheet(angle,{...baseOpts,width:1.55,height:2.12,topR:1.30,topY:3.45+yLift,peak:.14,material:basePaper});
+   else if(part.type==='side') addSheet(angle,{...baseOpts,width:1.05,height:2.12,topR:1.26,topY:3.50+yLift,peak:.38,material:deepPaper,twist:.05});
+   else if(part.type==='fan') addSheet(angle,{...baseOpts,width:1.72,height:2.18,topR:1.40,folds:13,peak:.22,material:basePaper,radialBow:.12,edgeWave:.04});
+   else if(part.type==='point') addSheet(angle,{...baseOpts,width:1.08,height:2.38,topR:1.34,topY:3.70+yLift,peak:.58,folds:1,material:palePaper,edgeWave:.01});
+   else if(part.type==='tissue') addSheet(angle,{...baseOpts,width:1.72,height:2.35,topR:1.42,topY:3.78+yLift,peak:.30,material:translucent,twist:-.04});
+   else if(part.type==='overlay') addSheet(angle,{...baseOpts,width:1.78,height:2.28,topR:1.44,topY:3.70+yLift,peak:.18,material:makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#ffffff'),.68),.55),twist:.06});
+   else if(part.type==='sleeve'){
+     const sleeveMat=makePaperMat(wrapColor,.94);
+     mesh(new THREE.CylinderGeometry(1.24,.59,2.55,72,10,true),sleeveMat,bouquet,[0,1.72+yLift,0]);
+   }
+   else if(part.type==='bottom'){
+     const foldMat=makePaperMat(new THREE.Color(wrapColor).lerp(new THREE.Color('#806b65'),.15));
+     const disc=mesh(new THREE.CircleGeometry(.62,56),foldMat,bouquet,[0,.40+yLift,0]);disc.rotation.x=-Math.PI/2;
+     addSheet(angle,{...baseOpts,width:1.10,height:1.12,bottomY:.32+yLift,bottomR:.12,topR:.84,topY:1.55+yLift,peak:.12,folds:1,material:foldMat});
+   }
+   else if(part.type==='ribbon') addBow(angle);
+   const partGroup=new THREE.Group();bouquet.add(partGroup);for(const child of [...bouquet.children]){if(child!==partGroup&&!beforeChildren.has(child))partGroup.attach(child);}partGroup.rotation.y=part.angle||0;partGroup.position.y=part.yLift||0;partGroup.position.x=part.radiusOffset||0;partGroup.scale.set(part.scaleX||1,part.scaleY||1,part.scaleZ||1);part._renderGroup=partGroup;
+ });
+ updateSummary();}
+const names={rose:'rose',tulip:'tulip',daisy:'daisy',sunflower:'sunflower',lily:'lily',peony:'peony'};const colorNames={'#ed8eae':'Pink','#d94f66':'Red','#f5dba5':'Cream','#a995d5':'Lavender','#f5f0e9':'White','#ef987e':'Coral','#f4ca55':'Yellow'};
+function updateSummary(){flowerCount=flowerItems.length;document.getElementById('count').textContent=flowerCount;document.getElementById('total').textContent=flowerCount+' ✿';const types=[...new Set(flowerItems.map(f=>f.type))];document.getElementById('summaryText').textContent=types.length>1?'Mixed flower bouquet':((colorNames[flowerItems[0]?.color]||'Custom')+' '+(names[types[0]]||'')+' bouquet');}
+function addFlower(type,color=flowerColor){if(flowerItems.length>=30){showToast('Your bouquet is full (30 flowers maximum).');return;}flowerItems.push({type,color});flowerType=type;document.querySelectorAll('.flower-choice').forEach(b=>b.classList.toggle('active',b.dataset.flower===type));build();showToast((names[type]||'Flower')+' added to your bouquet!');}
+function showToast(message){let t=document.getElementById('bouquetToast');if(!t){t=document.createElement('div');t.id='bouquetToast';t.style.cssText='position:absolute;left:50%;bottom:55px;transform:translateX(-50%);background:#493943;color:white;padding:9px 14px;border-radius:30px;font:12px system-ui;z-index:6;pointer-events:none;white-space:nowrap';stage.appendChild(t);}t.textContent=message;t.style.opacity='1';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.style.opacity='0',1500);}
+let suppressFlowerClick=false;document.querySelectorAll('.flower-choice').forEach(b=>{b.addEventListener('click',e=>{if(suppressFlowerClick){e.preventDefault();suppressFlowerClick=false;return;}addFlower(b.dataset.flower);});b.setAttribute('draggable','true');b.addEventListener('dragstart',e=>{suppressFlowerClick=true;e.dataTransfer.setData('text/plain',b.dataset.flower);e.dataTransfer.effectAllowed='copy';b.classList.add('dragging');});b.addEventListener('dragend',()=>{b.classList.remove('dragging');stage.classList.remove('drop-ready');});});
+// Desktop drag-and-drop and touch-friendly pointer dragging.
+stage.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('text/plain')){e.preventDefault();stage.classList.add('drop-ready');}});stage.addEventListener('dragleave',e=>{if(!stage.contains(e.relatedTarget))stage.classList.remove('drop-ready');});stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('drop-ready');const type=e.dataTransfer.getData('text/plain');if(names[type])addFlower(type);});
+let touchDrag=null;document.querySelectorAll('.flower-choice').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touchDrag={type:b.dataset.flower,startX:e.clientX,startY:e.clientY,moved:false,ghost:null};});b.addEventListener('pointermove',e=>{if(!touchDrag||touchDrag.type!==b.dataset.flower)return;if(Math.hypot(e.clientX-touchDrag.startX,e.clientY-touchDrag.startY)>8){touchDrag.moved=true;if(!touchDrag.ghost){touchDrag.ghost=document.createElement('div');touchDrag.ghost.className='drag-ghost';touchDrag.ghost.textContent=b.innerText+' ✿';document.body.appendChild(touchDrag.ghost);}touchDrag.ghost.style.left=(e.clientX+12)+'px';touchDrag.ghost.style.top=(e.clientY+12)+'px';}});b.addEventListener('pointerup',e=>{if(!touchDrag||touchDrag.type!==b.dataset.flower)return;const rect=stage.getBoundingClientRect();if(touchDrag.moved){suppressFlowerClick=true;setTimeout(()=>{suppressFlowerClick=false;},400);}if(touchDrag.moved&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){addFlower(touchDrag.type);}if(touchDrag.ghost)touchDrag.ghost.remove();touchDrag=null;});b.addEventListener('pointercancel',()=>{if(touchDrag?.ghost)touchDrag.ghost.remove();touchDrag=null;});});
+const partLabels={back:'Back sheet',front:'Front sheet',side:'Side wing',bottom:'Bottom fold',fan:'Fan pleats',point:'Pointed sheet',tissue:'Tissue layer',overlay:'Sheer overlay',sleeve:'Full wrap',ribbon:'Ribbon bow'};
+function renderWrapStack(){const stack=document.getElementById('wrapStack');if(!stack)return;if(!customWrapParts.length){stack.innerHTML='<div class="empty-stack">No wrapper pieces yet. Drag a piece onto the bouquet to begin.</div>';document.getElementById('wrapEdit').hidden=true;selectedWrapId=null;return;}stack.innerHTML='';customWrapParts.forEach((part,i)=>{const row=document.createElement('div');row.className='stack-item'+(part.id===selectedWrapId?' selected':'');row.onclick=()=>{selectedWrapId=part.id;renderWrapStack();syncWrapEditor();};const name=document.createElement('span');name.className='stack-name';name.textContent=(i+1)+'. '+partLabels[part.type];const remove=document.createElement('button');remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+partLabels[part.type]);remove.onclick=(e)=>{e.stopPropagation();customWrapParts=customWrapParts.filter(x=>x.id!==part.id);if(selectedWrapId===part.id)selectedWrapId=customWrapParts.at(-1)?.id??null;renderWrapStack();syncWrapEditor();build();};row.append(name,remove);stack.append(row);});syncWrapEditor();}
+function syncWrapEditor(){
+ const badge=document.getElementById('previewSelection');
+ const selected=customWrapParts.find(x=>x.id===selectedWrapId);
+ if(badge){badge.hidden=!selected;badge.textContent=selected?'Editing: '+partLabels[selected.type]:'';
+   document.querySelector('.preview-card')?.classList.toggle('is-editing',!!selected);}
+const p=customWrapParts.find(x=>x.id===selectedWrapId),panel=document.getElementById('wrapEdit');if(!p){panel.hidden=true;return;}panel.hidden=false;document.getElementById('selectedWrapName').textContent=partLabels[p.type];const set=(id,v)=>document.getElementById(id).value=v;set('wrapAngle',Math.round((p.angle||0)*180/Math.PI));set('wrapHeight',p.yLift||0);set('wrapRadius',p.radiusOffset||0);set('wrapWidth',Math.round((p.scaleX||1)*100));set('wrapScaleHeight',Math.round((p.scaleY||1)*100));set('wrapDepth',Math.round((p.scaleZ||1)*100));document.getElementById('wrapAngleVal').textContent=Math.round((p.angle||0)*180/Math.PI)+'°';document.getElementById('wrapHeightVal').textContent=(p.yLift||0).toFixed(2);document.getElementById('wrapRadiusVal').textContent=(p.radiusOffset||0).toFixed(2);document.getElementById('wrapWidthVal').textContent=Math.round((p.scaleX||1)*100)+'%';document.getElementById('wrapScaleHeightVal').textContent=Math.round((p.scaleY||1)*100)+'%';document.getElementById('wrapDepthVal').textContent=Math.round((p.scaleZ||1)*100)+'%';}
+function bindWrapSlider(id,fn,labelId,format){const el=document.getElementById(id);el.addEventListener('input',()=>{const p=customWrapParts.find(x=>x.id===selectedWrapId);if(!p)return;fn(p,+el.value);document.getElementById(labelId).textContent=format(+el.value);build();});}
+bindWrapSlider('wrapAngle',(p,v)=>p.angle=v*Math.PI/180,'wrapAngleVal',v=>v+'°');bindWrapSlider('wrapHeight',(p,v)=>p.yLift=v,'wrapHeightVal',v=>v.toFixed(2));bindWrapSlider('wrapRadius',(p,v)=>p.radiusOffset=v,'wrapRadiusVal',v=>v.toFixed(2));bindWrapSlider('wrapWidth',(p,v)=>p.scaleX=v/100,'wrapWidthVal',v=>v+'%');bindWrapSlider('wrapScaleHeight',(p,v)=>p.scaleY=v/100,'wrapScaleHeightVal',v=>v+'%');bindWrapSlider('wrapDepth',(p,v)=>p.scaleZ=v/100,'wrapDepthVal',v=>v+'%');
+document.getElementById('duplicateWrap').onclick=()=>{const p=customWrapParts.find(x=>x.id===selectedWrapId);if(!p)return;const copy={...p,id:nextWrapId++,angle:(p.angle||0)+.22,yLift:(p.yLift||0)+.04};customWrapParts.push(copy);selectedWrapId=copy.id;renderWrapStack();build();};
+function placeWrapPart(type,clientX,clientY){if(!partLabels[type])return;const rect=stage.getBoundingClientRect();const nx=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));const ny=Math.max(0,Math.min(1,(clientY-rect.top)/rect.height));const angle=(nx*Math.PI*2)-Math.PI;const yLift=(.5-ny)*.42;customWrapParts.push({id:nextWrapId++,type,angle,yLift,scaleX:1,scaleY:1,scaleZ:1,radiusOffset:0});selectedWrapId=customWrapParts.at(-1).id;renderWrapStack();build();document.getElementById('wrapEdit')?.scrollIntoView({behavior:'smooth',block:'nearest'});showToast(partLabels[type]+' added — adjust it while watching the live preview');}
+document.querySelectorAll('.wrap-part').forEach(card=>{card.addEventListener('click',e=>{if(window.matchMedia('(max-width: 850px)').matches && !card.dataset.justDragged){placeWrapPart(card.dataset.part,stage.getBoundingClientRect().left+stage.clientWidth*.5,stage.getBoundingClientRect().top+stage.clientHeight*.58);}card.dataset.justDragged='';});card.addEventListener('dragstart',e=>{card.dataset.justDragged='1';e.dataTransfer.setData('application/x-bloom-wrap',card.dataset.part);e.dataTransfer.effectAllowed='copy';card.classList.add('dragging');});card.addEventListener('dragend',()=>{card.classList.remove('dragging');stage.classList.remove('wrap-drop-ready');});let pointer=null,ghost=null;card.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pointer={x:e.clientX,y:e.clientY,moved:false};});card.addEventListener('pointermove',e=>{if(!pointer)return;if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>8){pointer.moved=true;if(!ghost){ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=partLabels[card.dataset.part]+' ✿';document.body.append(ghost);}ghost.style.left=(e.clientX+12)+'px';ghost.style.top=(e.clientY+12)+'px';}});card.addEventListener('pointerup',e=>{if(pointer?.moved){card.dataset.justDragged='1';setTimeout(()=>{card.dataset.justDragged='';},350);const r=stage.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)placeWrapPart(card.dataset.part,e.clientX,e.clientY);}if(ghost)ghost.remove();ghost=null;pointer=null;});card.addEventListener('pointercancel',()=>{if(ghost)ghost.remove();ghost=null;pointer=null;});});
+stage.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-bloom-wrap')){e.preventDefault();stage.classList.add('wrap-drop-ready');}});stage.addEventListener('dragleave',e=>{if(!stage.contains(e.relatedTarget))stage.classList.remove('wrap-drop-ready');});stage.addEventListener('drop',e=>{const type=e.dataTransfer.getData('application/x-bloom-wrap');if(type){e.preventDefault();stage.classList.remove('wrap-drop-ready');placeWrapPart(type,e.clientX,e.clientY);}});
+document.getElementById('clearWrap').onclick=()=>{customWrapParts=[];selectedWrapId=null;renderWrapStack();build();};
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');flowerColor=b.dataset.color;build();}));
+document.getElementById('minus').onclick=()=>{if(flowerItems.length>1){flowerItems.pop();build();}};document.getElementById('plus').onclick=()=>addFlower(flowerType,flowerColor);document.getElementById('wrap').onchange=e=>{wrapColor=e.target.value;build()};document.getElementById('greenery').oninput=e=>{greenCount=+e.target.value;document.getElementById('greenValue').textContent=greenCount;build()};
+document.getElementById('resetView').onclick=()=>{camera.position.set(7,6,10);controls.target.set(0,2.7,0);controls.update()};
+document.getElementById('randomize').onclick=()=>{const types=Object.keys(names),colors=Object.keys(colorNames),wraps=['#e8c8b8','#f3e8cf','#c9d8c8','#d8c9e8','#d99baa','#c9d2df','#c6a47d','#d7c4b2','#b9c8c4'];flowerType=types[Math.floor(Math.random()*types.length)];flowerColor=colors[Math.floor(Math.random()*colors.length)];flowerCount=4+Math.floor(Math.random()*9);flowerItems=Array.from({length:flowerCount},()=>({type:types[Math.floor(Math.random()*types.length)],color:colors[Math.floor(Math.random()*colors.length)]}));greenCount=Math.floor(Math.random()*9);wrapColor=wraps[Math.floor(Math.random()*wraps.length)];customWrapParts=[];selectedWrapId=null;renderWrapStack();document.querySelectorAll('.flower-choice').forEach(b=>b.classList.toggle('active',b.dataset.flower===flowerType));document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===flowerColor));document.getElementById('wrap').value=wrapColor;document.getElementById('greenery').value=greenCount;document.getElementById('greenValue').textContent=greenCount;build()};
+document.getElementById('saveImage').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='my-bloom-studio-bouquet.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
+window.addEventListener('resize',()=>{const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});build();animate();
+</script>
+<script>
+window.addEventListener('error', function (event) {
+  if (event.message || event.filename) {
+    const stage = document.getElementById('stage');
+    if (stage && !stage.querySelector('.load-error')) {
+      const note = document.createElement('div');
+      note.className = 'load-error';
+      note.style.cssText = 'position:absolute;top:14px;left:14px;right:14px;padding:10px 12px;border-radius:10px;background:#fff1f3;color:#8a4058;font:12px/1.4 system-ui;text-align:center;z-index:5';
+      note.textContent = 'The 3D preview could not load. Please check your internet connection and reopen this page.';
+      stage.appendChild(note);
+    }
+  }
+});
+</script>
+</body></html>
